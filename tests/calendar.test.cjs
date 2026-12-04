@@ -36,10 +36,10 @@ test('48 configurations and invalid inputs',()=>{
  assert.throws(()=>card.setConfig({svaedi_sorp:'graent'}));assert.throws(()=>card.setConfig({columns:3}));assert.throws(()=>card.setConfig({show_images:'false'}));
 });
 
-test('classic remains default and both styles accept all zone combinations',()=>{
+test('classic remains default and all tile styles accept all zone combinations',()=>{
  const card=Object.create(AkureyriSorphirdaCard.prototype);card._render=()=>{};
  card.setConfig({}); assert.equal(card._config.style,'classic');
- for(const style of ['classic','bubble']) for(const a of Object.keys(SCHEDULE.sorp)) for(const b of Object.keys(SCHEDULE.endurvinnsla)){
+ for(const style of ['classic','bubble','mushroom']) for(const a of Object.keys(SCHEDULE.sorp)) for(const b of Object.keys(SCHEDULE.endurvinnsla)){
   card.setConfig({style,svaedi_sorp:a,svaedi_endurvinnsla:b}); assert.equal(card._config.style,style);
  }
  assert.throws(()=>card.setConfig({style:'unknown'}));
