@@ -119,3 +119,23 @@ test('municipality settings accept only neighborhoods in the chosen municipality
  assert.equal(card._config.municipality,'akureyri');
  assert.equal(card._config.svaedi_sorp,'rautt');
 });
+
+test('regional estimates render as provisional and respect published coverage',()=>{
+ const config={svaedi_sorp:'sameiginlegt',svaedi_endurvinnsla:'sameiginlegt',calendar_scope:'home',calendar_colors:'waste'};
+ for(const [municipality,lastDay] of [['horgarsveit','2027-01-04'],['eyjafjardarsveit','2027-01-06']]){
+  const source=context.standaloneSource(municipality);
+  const integrationSource={...source,selected:{sorp:'sameiginlegt',endurvinnsla:'sameiginlegt'}};
+  for(const data of [source,integrationSource]){
+   const next=context.displayCollection(data,'endurvinnsla','sameiginlegt','2027-01-01');
+   assert.equal(next.start,'2027-01-04');
+   assert.equal(next.end,lastDay);
+   assert.equal(next.provisional,true);
+   const events=context.monthEvents(data,config,lastDay);
+   assert.equal(events.length,2);
+   assert.ok(events.every(event=>event.provisional));
+   assert.equal(context.monthEvents({...data,valid_until:lastDay},config,lastDay).length,0);
+   assert.equal(context.displayCollection({...data,valid_until:'2027-01-31'},'sorp','sameiginlegt','2027-01-01'),null);
+   assert.equal(context.displayCollection(data,'sorp','sameiginlegt','2027-02-01'),null);
+  }
+ }
+});

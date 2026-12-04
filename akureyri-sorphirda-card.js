@@ -1120,6 +1120,20 @@ const MUNICIPALITIES = {
 const SHARED_ROUTE = 'sameiginlegt';
 const PROVISIONAL_FROM = '2027-01-01';
 const PROVISIONAL_UNTIL = '2027-01-31';
+// Working assumptions for January only: fortnightly mixed/food collection
+// and a four-week paper/plastic round. Week selection is unverified.
+// Eyjafjarðarsveit spans the published Monday–Wednesday collection pattern
+// without assigning either side of Miðbraut to a specific neighborhood.
+const REGIONAL_ESTIMATES = {
+  horgarsveit: {
+    sorp: [['2027-01-11','2027-01-11'], ['2027-01-25','2027-01-25']],
+    endurvinnsla: [['2027-01-04','2027-01-04']]
+  },
+  eyjafjardarsveit: {
+    sorp: [['2027-01-11','2027-01-13'], ['2027-01-25','2027-01-27']],
+    endurvinnsla: [['2027-01-04','2027-01-06']]
+  }
+};
 const DEFAULTS = {municipality:'akureyri', neighborhood:'dreifbyli', title:'Sorphirða Akureyri', svaedi_sorp:'gult', svaedi_endurvinnsla:'gult', show_countdown:true, show_images:true, show_area_names:true, columns:2, style:'classic',use_integration:false,calendar_scope:'home',calendar_colors:'waste'};
 const MONTHS = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
 const DAY = 86400000;
@@ -1163,10 +1177,18 @@ function provisionalWindows(windows, validUntil) {
   }
   return result;
 }
+function displayEstimates(source, group, zone) {
+  if (zone===SHARED_ROUTE && Object.hasOwn(REGIONAL_ESTIMATES,source.municipality)) {
+    const lastPublishedDay=source.valid_until;
+    return REGIONAL_ESTIMATES[source.municipality][group].filter(([start,end])=>end>lastPublishedDay)
+      .map(([start,end])=>[start>lastPublishedDay?start:dateFromNumber(dayNumber(lastPublishedDay)+1),end]);
+  }
+  return provisionalWindows(source.schedule[group]?.[zone]||[],source.valid_until);
+}
 function displayCollection(source, group, zone, today) {
   const published = nextCollection(group,zone,today,source.schedule);
   if (published) return published;
-  const windows = provisionalWindows(source.schedule[group]?.[zone]||[],source.valid_until);
+  const windows = displayEstimates(source,group,zone);
   const window = windows.find(([,end])=>end>=today);
   if (!window) return null;
   return {start:window[0],end:window[1],days:dayNumber(window[0])-dayNumber(today),provisional:true};
@@ -1174,7 +1196,7 @@ function displayCollection(source, group, zone, today) {
 function standaloneSource(municipality) {
   if (municipality==='akureyri') return {year:2026,valid_from:'2026-01-01',valid_until:'2026-12-31',schedule:SCHEDULE,areas:AREA_NAMES};
   return {
-    year:2026,valid_from:'2026-01-01',valid_until:'',
+    municipality,year:2026,valid_from:'2026-01-01',valid_until:'',
     schedule:{sorp:{[SHARED_ROUTE]:[]},endurvinnsla:{[SHARED_ROUTE]:[]}},
     areas:{sorp:{[SHARED_ROUTE]:'Sameiginlegt dagatal'},endurvinnsla:{[SHARED_ROUTE]:'Sameiginlegt dagatal'}}
   };
@@ -1270,7 +1292,7 @@ function monthEvents(source,config,iso){
       if(!ZONES[z])continue;
       const published=source.schedule[group]?.[z]||[];
       const provisional=iso>=PROVISIONAL_FROM&&iso<=PROVISIONAL_UNTIL
-        ? provisionalWindows(published,source.valid_until) : [];
+        ? displayEstimates(source,group,z) : [];
       const windows=[...published.map(([a,b])=>({a,b,provisional:false})),
         ...provisional.map(([a,b])=>({a,b,provisional:true}))];
       for(const {a,b,provisional} of windows){
@@ -1378,7 +1400,7 @@ class AkureyriSorphirdaCard extends HTMLElement {
     const details=monthEvents(source,c,selected);
     const rows=details.map(e=>`<div class="detail-row">${dot(e,selected)}<div><strong>${escapeHTML(e.name)}</strong><div>${escapeHTML(ZONES[e.zone][0])}: ${escapeHTML(source.areas[e.group]?.[e.zone]||'')} · ${rangeText({start:e.a,end:e.b})}${e.provisional?' · Óstaðfest viðmið':e.a===e.b?'':' (tæmingartímabil)'}</div></div></div>`).join('');
     const known=selected>=source.valid_from&&selected<=source.valid_until;
-    const hasProvisional=current==='2027-01'&&Object.values(source.schedule).some(zones=>Object.values(zones).some(windows=>provisionalWindows(windows,source.valid_until).length));
+    const hasProvisional=current==='2027-01'&&Object.entries(source.schedule).some(([group,zones])=>Object.keys(zones).some(zone=>displayEstimates(source,group,zone).length));
     this.shadowRoot.innerHTML=`<style>${CSS}${MONTH_CSS}</style><ha-card><div class="wrap"><div class="header"${c.title?'':' hidden'}><ha-icon icon="mdi:calendar-month"></ha-icon><h2></h2></div><div class="month-nav"><button id="prev" aria-label="Fyrri mánuður">‹</button><strong>${MONTHS[month-1]} ${year}</strong><button id="next" aria-label="Næsti mánuður">›</button></div><div class="zones">${c.municipality!=='akureyri'?regionalLabel(c):c.calendar_scope==='all'?'Öll litasvæði Akureyrar':`Heimili · ${ZONES[c.svaedi_sorp][0]} (sorp) / ${ZONES[c.svaedi_endurvinnsla][0]} (endurvinnsla)`}</div><div class="month-grid">${['Mán','Þri','Mið','Fim','Fös','Lau','Sun'].map(d=>`<div class="weekday">${d}</div>`).join('')}${cells}</div><div class="month-legend">${legends.map(e=>`<span><i class="mark" style="background:${e.color}"></i>${e.name}</span>`).join('')}</div><div class="day-details"><strong>${dateText(selected)}</strong>${rows||(known?'<div>Engin skráð tæming.</div>':'<div class="warning">Dagatal vantar fyrir þessa dagsetningu.</div>')}</div><div class="footer">${hasProvisional?'Holir hringir sýna óstaðfest viðmið.':'Endurvinnsla er áætlað tæmingartímabil.'}</div></div></ha-card>`;
     this.shadowRoot.querySelector('h2').textContent=c.title;
     for(const [id,step] of [['prev',-1],['next',1]])this.shadowRoot.getElementById(id).onclick=()=>{const d=new Date(Date.UTC(year,month-1+step,1));this._month=d.toISOString().slice(0,7);this._selectedDay=null;this._render();this.shadowRoot.getElementById(id)?.focus();};
