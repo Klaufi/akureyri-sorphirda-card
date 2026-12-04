@@ -1,0 +1,1191 @@
+/* Akureyri Sorphirða Card v1.0.0 — 2026 calendar. */
+const SCHEDULE = {
+  "sorp": {
+    "gult": [
+      [
+        "2026-01-12",
+        "2026-01-12"
+      ],
+      [
+        "2026-01-26",
+        "2026-01-26"
+      ],
+      [
+        "2026-02-09",
+        "2026-02-09"
+      ],
+      [
+        "2026-02-23",
+        "2026-02-23"
+      ],
+      [
+        "2026-03-09",
+        "2026-03-09"
+      ],
+      [
+        "2026-03-23",
+        "2026-03-23"
+      ],
+      [
+        "2026-04-06",
+        "2026-04-06"
+      ],
+      [
+        "2026-04-20",
+        "2026-04-20"
+      ],
+      [
+        "2026-05-04",
+        "2026-05-04"
+      ],
+      [
+        "2026-05-18",
+        "2026-05-18"
+      ],
+      [
+        "2026-06-01",
+        "2026-06-01"
+      ],
+      [
+        "2026-06-15",
+        "2026-06-15"
+      ],
+      [
+        "2026-06-29",
+        "2026-06-29"
+      ],
+      [
+        "2026-07-13",
+        "2026-07-13"
+      ],
+      [
+        "2026-07-27",
+        "2026-07-27"
+      ],
+      [
+        "2026-08-10",
+        "2026-08-10"
+      ],
+      [
+        "2026-08-24",
+        "2026-08-24"
+      ],
+      [
+        "2026-09-07",
+        "2026-09-07"
+      ],
+      [
+        "2026-09-21",
+        "2026-09-21"
+      ],
+      [
+        "2026-10-05",
+        "2026-10-05"
+      ],
+      [
+        "2026-10-19",
+        "2026-10-19"
+      ],
+      [
+        "2026-11-02",
+        "2026-11-02"
+      ],
+      [
+        "2026-11-16",
+        "2026-11-16"
+      ],
+      [
+        "2026-11-30",
+        "2026-11-30"
+      ],
+      [
+        "2026-12-14",
+        "2026-12-14"
+      ],
+      [
+        "2026-12-28",
+        "2026-12-28"
+      ]
+    ],
+    "appelsinugult": [
+      [
+        "2026-01-13",
+        "2026-01-13"
+      ],
+      [
+        "2026-01-27",
+        "2026-01-27"
+      ],
+      [
+        "2026-02-10",
+        "2026-02-10"
+      ],
+      [
+        "2026-02-24",
+        "2026-02-24"
+      ],
+      [
+        "2026-03-10",
+        "2026-03-10"
+      ],
+      [
+        "2026-03-24",
+        "2026-03-24"
+      ],
+      [
+        "2026-04-07",
+        "2026-04-07"
+      ],
+      [
+        "2026-04-21",
+        "2026-04-21"
+      ],
+      [
+        "2026-05-05",
+        "2026-05-05"
+      ],
+      [
+        "2026-05-19",
+        "2026-05-19"
+      ],
+      [
+        "2026-06-02",
+        "2026-06-02"
+      ],
+      [
+        "2026-06-16",
+        "2026-06-16"
+      ],
+      [
+        "2026-06-30",
+        "2026-06-30"
+      ],
+      [
+        "2026-07-14",
+        "2026-07-14"
+      ],
+      [
+        "2026-07-28",
+        "2026-07-28"
+      ],
+      [
+        "2026-08-11",
+        "2026-08-11"
+      ],
+      [
+        "2026-08-25",
+        "2026-08-25"
+      ],
+      [
+        "2026-09-08",
+        "2026-09-08"
+      ],
+      [
+        "2026-09-22",
+        "2026-09-22"
+      ],
+      [
+        "2026-10-06",
+        "2026-10-06"
+      ],
+      [
+        "2026-10-20",
+        "2026-10-20"
+      ],
+      [
+        "2026-11-03",
+        "2026-11-03"
+      ],
+      [
+        "2026-11-17",
+        "2026-11-17"
+      ],
+      [
+        "2026-12-01",
+        "2026-12-01"
+      ],
+      [
+        "2026-12-15",
+        "2026-12-15"
+      ],
+      [
+        "2026-12-29",
+        "2026-12-29"
+      ]
+    ],
+    "rautt": [
+      [
+        "2026-01-14",
+        "2026-01-14"
+      ],
+      [
+        "2026-01-28",
+        "2026-01-28"
+      ],
+      [
+        "2026-02-11",
+        "2026-02-11"
+      ],
+      [
+        "2026-02-25",
+        "2026-02-25"
+      ],
+      [
+        "2026-03-11",
+        "2026-03-11"
+      ],
+      [
+        "2026-03-25",
+        "2026-03-25"
+      ],
+      [
+        "2026-04-08",
+        "2026-04-08"
+      ],
+      [
+        "2026-04-22",
+        "2026-04-22"
+      ],
+      [
+        "2026-05-06",
+        "2026-05-06"
+      ],
+      [
+        "2026-05-20",
+        "2026-05-20"
+      ],
+      [
+        "2026-06-03",
+        "2026-06-03"
+      ],
+      [
+        "2026-06-17",
+        "2026-06-17"
+      ],
+      [
+        "2026-07-01",
+        "2026-07-01"
+      ],
+      [
+        "2026-07-15",
+        "2026-07-15"
+      ],
+      [
+        "2026-07-29",
+        "2026-07-29"
+      ],
+      [
+        "2026-08-12",
+        "2026-08-12"
+      ],
+      [
+        "2026-08-26",
+        "2026-08-26"
+      ],
+      [
+        "2026-09-09",
+        "2026-09-09"
+      ],
+      [
+        "2026-09-23",
+        "2026-09-23"
+      ],
+      [
+        "2026-10-07",
+        "2026-10-07"
+      ],
+      [
+        "2026-10-21",
+        "2026-10-21"
+      ],
+      [
+        "2026-11-04",
+        "2026-11-04"
+      ],
+      [
+        "2026-11-18",
+        "2026-11-18"
+      ],
+      [
+        "2026-12-02",
+        "2026-12-02"
+      ],
+      [
+        "2026-12-16",
+        "2026-12-16"
+      ],
+      [
+        "2026-12-30",
+        "2026-12-30"
+      ]
+    ],
+    "ljosblatt": [
+      [
+        "2026-01-05",
+        "2026-01-05"
+      ],
+      [
+        "2026-01-19",
+        "2026-01-19"
+      ],
+      [
+        "2026-02-02",
+        "2026-02-02"
+      ],
+      [
+        "2026-02-16",
+        "2026-02-16"
+      ],
+      [
+        "2026-03-02",
+        "2026-03-02"
+      ],
+      [
+        "2026-03-16",
+        "2026-03-16"
+      ],
+      [
+        "2026-03-30",
+        "2026-03-30"
+      ],
+      [
+        "2026-04-13",
+        "2026-04-13"
+      ],
+      [
+        "2026-04-27",
+        "2026-04-27"
+      ],
+      [
+        "2026-05-11",
+        "2026-05-11"
+      ],
+      [
+        "2026-05-25",
+        "2026-05-25"
+      ],
+      [
+        "2026-06-08",
+        "2026-06-08"
+      ],
+      [
+        "2026-06-22",
+        "2026-06-22"
+      ],
+      [
+        "2026-07-06",
+        "2026-07-06"
+      ],
+      [
+        "2026-07-20",
+        "2026-07-20"
+      ],
+      [
+        "2026-08-03",
+        "2026-08-03"
+      ],
+      [
+        "2026-08-17",
+        "2026-08-17"
+      ],
+      [
+        "2026-08-31",
+        "2026-08-31"
+      ],
+      [
+        "2026-09-14",
+        "2026-09-14"
+      ],
+      [
+        "2026-09-28",
+        "2026-09-28"
+      ],
+      [
+        "2026-10-12",
+        "2026-10-12"
+      ],
+      [
+        "2026-10-26",
+        "2026-10-26"
+      ],
+      [
+        "2026-11-09",
+        "2026-11-09"
+      ],
+      [
+        "2026-11-23",
+        "2026-11-23"
+      ],
+      [
+        "2026-12-07",
+        "2026-12-07"
+      ],
+      [
+        "2026-12-21",
+        "2026-12-21"
+      ]
+    ],
+    "dokkblatt": [
+      [
+        "2026-01-06",
+        "2026-01-06"
+      ],
+      [
+        "2026-01-20",
+        "2026-01-20"
+      ],
+      [
+        "2026-02-03",
+        "2026-02-03"
+      ],
+      [
+        "2026-02-17",
+        "2026-02-17"
+      ],
+      [
+        "2026-03-03",
+        "2026-03-03"
+      ],
+      [
+        "2026-03-17",
+        "2026-03-17"
+      ],
+      [
+        "2026-03-31",
+        "2026-03-31"
+      ],
+      [
+        "2026-04-14",
+        "2026-04-14"
+      ],
+      [
+        "2026-04-28",
+        "2026-04-28"
+      ],
+      [
+        "2026-05-12",
+        "2026-05-12"
+      ],
+      [
+        "2026-05-26",
+        "2026-05-26"
+      ],
+      [
+        "2026-06-09",
+        "2026-06-09"
+      ],
+      [
+        "2026-06-23",
+        "2026-06-23"
+      ],
+      [
+        "2026-07-07",
+        "2026-07-07"
+      ],
+      [
+        "2026-07-21",
+        "2026-07-21"
+      ],
+      [
+        "2026-08-04",
+        "2026-08-04"
+      ],
+      [
+        "2026-08-18",
+        "2026-08-18"
+      ],
+      [
+        "2026-09-01",
+        "2026-09-01"
+      ],
+      [
+        "2026-09-15",
+        "2026-09-15"
+      ],
+      [
+        "2026-09-29",
+        "2026-09-29"
+      ],
+      [
+        "2026-10-13",
+        "2026-10-13"
+      ],
+      [
+        "2026-10-27",
+        "2026-10-27"
+      ],
+      [
+        "2026-11-10",
+        "2026-11-10"
+      ],
+      [
+        "2026-11-24",
+        "2026-11-24"
+      ],
+      [
+        "2026-12-08",
+        "2026-12-08"
+      ],
+      [
+        "2026-12-22",
+        "2026-12-22"
+      ]
+    ],
+    "fjolublatt": [
+      [
+        "2026-01-07",
+        "2026-01-07"
+      ],
+      [
+        "2026-01-21",
+        "2026-01-21"
+      ],
+      [
+        "2026-02-04",
+        "2026-02-04"
+      ],
+      [
+        "2026-02-18",
+        "2026-02-18"
+      ],
+      [
+        "2026-03-04",
+        "2026-03-04"
+      ],
+      [
+        "2026-03-18",
+        "2026-03-18"
+      ],
+      [
+        "2026-04-01",
+        "2026-04-01"
+      ],
+      [
+        "2026-04-15",
+        "2026-04-15"
+      ],
+      [
+        "2026-04-29",
+        "2026-04-29"
+      ],
+      [
+        "2026-05-13",
+        "2026-05-13"
+      ],
+      [
+        "2026-05-27",
+        "2026-05-27"
+      ],
+      [
+        "2026-06-10",
+        "2026-06-10"
+      ],
+      [
+        "2026-06-24",
+        "2026-06-24"
+      ],
+      [
+        "2026-07-08",
+        "2026-07-08"
+      ],
+      [
+        "2026-07-22",
+        "2026-07-22"
+      ],
+      [
+        "2026-08-05",
+        "2026-08-05"
+      ],
+      [
+        "2026-08-19",
+        "2026-08-19"
+      ],
+      [
+        "2026-09-02",
+        "2026-09-02"
+      ],
+      [
+        "2026-09-16",
+        "2026-09-16"
+      ],
+      [
+        "2026-09-30",
+        "2026-09-30"
+      ],
+      [
+        "2026-10-14",
+        "2026-10-14"
+      ],
+      [
+        "2026-10-28",
+        "2026-10-28"
+      ],
+      [
+        "2026-11-11",
+        "2026-11-11"
+      ],
+      [
+        "2026-11-25",
+        "2026-11-25"
+      ],
+      [
+        "2026-12-09",
+        "2026-12-09"
+      ],
+      [
+        "2026-12-23",
+        "2026-12-23"
+      ]
+    ]
+  },
+  "endurvinnsla": {
+    "gult": [
+      [
+        "2026-01-15",
+        "2026-01-19"
+      ],
+      [
+        "2026-02-12",
+        "2026-02-16"
+      ],
+      [
+        "2026-03-12",
+        "2026-03-16"
+      ],
+      [
+        "2026-04-09",
+        "2026-04-13"
+      ],
+      [
+        "2026-05-07",
+        "2026-05-11"
+      ],
+      [
+        "2026-06-04",
+        "2026-06-08"
+      ],
+      [
+        "2026-07-02",
+        "2026-07-06"
+      ],
+      [
+        "2026-07-30",
+        "2026-07-31"
+      ],
+      [
+        "2026-08-27",
+        "2026-08-31"
+      ],
+      [
+        "2026-09-24",
+        "2026-09-28"
+      ],
+      [
+        "2026-10-22",
+        "2026-10-26"
+      ],
+      [
+        "2026-11-19",
+        "2026-11-23"
+      ],
+      [
+        "2026-12-17",
+        "2026-12-21"
+      ]
+    ],
+    "appelsinugult": [
+      [
+        "2026-01-08",
+        "2026-01-09"
+      ],
+      [
+        "2026-02-05",
+        "2026-02-06"
+      ],
+      [
+        "2026-03-05",
+        "2026-03-06"
+      ],
+      [
+        "2026-04-02",
+        "2026-04-03"
+      ],
+      [
+        "2026-04-30",
+        "2026-05-01"
+      ],
+      [
+        "2026-05-28",
+        "2026-05-29"
+      ],
+      [
+        "2026-06-25",
+        "2026-06-26"
+      ],
+      [
+        "2026-07-23",
+        "2026-07-24"
+      ],
+      [
+        "2026-08-20",
+        "2026-08-21"
+      ],
+      [
+        "2026-09-17",
+        "2026-09-18"
+      ],
+      [
+        "2026-10-15",
+        "2026-10-16"
+      ],
+      [
+        "2026-11-12",
+        "2026-11-13"
+      ],
+      [
+        "2026-12-10",
+        "2026-12-11"
+      ]
+    ],
+    "rautt": [
+      [
+        "2026-01-01",
+        "2026-01-02"
+      ],
+      [
+        "2026-01-28",
+        "2026-01-30"
+      ],
+      [
+        "2026-02-25",
+        "2026-02-27"
+      ],
+      [
+        "2026-03-25",
+        "2026-03-27"
+      ],
+      [
+        "2026-04-22",
+        "2026-04-24"
+      ],
+      [
+        "2026-05-20",
+        "2026-05-22"
+      ],
+      [
+        "2026-06-17",
+        "2026-06-19"
+      ],
+      [
+        "2026-07-15",
+        "2026-07-17"
+      ],
+      [
+        "2026-08-12",
+        "2026-08-14"
+      ],
+      [
+        "2026-09-09",
+        "2026-09-11"
+      ],
+      [
+        "2026-10-07",
+        "2026-10-09"
+      ],
+      [
+        "2026-11-04",
+        "2026-11-06"
+      ],
+      [
+        "2026-12-02",
+        "2026-12-04"
+      ],
+      [
+        "2026-12-30",
+        "2026-12-31"
+      ]
+    ],
+    "ljosblatt": [
+      [
+        "2026-01-20",
+        "2026-01-22"
+      ],
+      [
+        "2026-02-17",
+        "2026-02-19"
+      ],
+      [
+        "2026-03-17",
+        "2026-03-19"
+      ],
+      [
+        "2026-04-14",
+        "2026-04-16"
+      ],
+      [
+        "2026-05-12",
+        "2026-05-14"
+      ],
+      [
+        "2026-06-09",
+        "2026-06-11"
+      ],
+      [
+        "2026-07-07",
+        "2026-07-09"
+      ],
+      [
+        "2026-08-04",
+        "2026-08-06"
+      ],
+      [
+        "2026-09-01",
+        "2026-09-03"
+      ],
+      [
+        "2026-09-29",
+        "2026-10-01"
+      ],
+      [
+        "2026-10-27",
+        "2026-10-29"
+      ],
+      [
+        "2026-11-24",
+        "2026-11-26"
+      ],
+      [
+        "2026-12-22",
+        "2026-12-24"
+      ]
+    ],
+    "dokkblatt": [
+      [
+        "2026-01-23",
+        "2026-01-23"
+      ],
+      [
+        "2026-02-20",
+        "2026-02-20"
+      ],
+      [
+        "2026-03-20",
+        "2026-03-20"
+      ],
+      [
+        "2026-04-17",
+        "2026-04-17"
+      ],
+      [
+        "2026-05-15",
+        "2026-05-15"
+      ],
+      [
+        "2026-06-12",
+        "2026-06-12"
+      ],
+      [
+        "2026-07-10",
+        "2026-07-10"
+      ],
+      [
+        "2026-08-07",
+        "2026-08-07"
+      ],
+      [
+        "2026-09-04",
+        "2026-09-04"
+      ],
+      [
+        "2026-10-02",
+        "2026-10-02"
+      ],
+      [
+        "2026-10-30",
+        "2026-10-30"
+      ],
+      [
+        "2026-11-27",
+        "2026-11-27"
+      ]
+    ],
+    "fjolublatt": [
+      [
+        "2026-01-26",
+        "2026-01-27"
+      ],
+      [
+        "2026-02-23",
+        "2026-02-24"
+      ],
+      [
+        "2026-03-23",
+        "2026-03-24"
+      ],
+      [
+        "2026-04-20",
+        "2026-04-21"
+      ],
+      [
+        "2026-05-18",
+        "2026-05-19"
+      ],
+      [
+        "2026-06-15",
+        "2026-06-16"
+      ],
+      [
+        "2026-07-13",
+        "2026-07-14"
+      ],
+      [
+        "2026-08-10",
+        "2026-08-11"
+      ],
+      [
+        "2026-09-07",
+        "2026-09-08"
+      ],
+      [
+        "2026-10-05",
+        "2026-10-06"
+      ],
+      [
+        "2026-11-02",
+        "2026-11-03"
+      ],
+      [
+        "2026-11-30",
+        "2026-11-30"
+      ],
+      [
+        "2026-12-28",
+        "2026-12-29"
+      ]
+    ],
+    "graent": [
+      [
+        "2026-01-05",
+        "2026-01-07"
+      ],
+      [
+        "2026-02-02",
+        "2026-02-04"
+      ],
+      [
+        "2026-03-02",
+        "2026-03-04"
+      ],
+      [
+        "2026-03-30",
+        "2026-04-01"
+      ],
+      [
+        "2026-04-27",
+        "2026-04-29"
+      ],
+      [
+        "2026-05-25",
+        "2026-05-27"
+      ],
+      [
+        "2026-06-22",
+        "2026-06-24"
+      ],
+      [
+        "2026-07-20",
+        "2026-07-22"
+      ],
+      [
+        "2026-08-17",
+        "2026-08-19"
+      ],
+      [
+        "2026-09-14",
+        "2026-09-16"
+      ],
+      [
+        "2026-10-12",
+        "2026-10-14"
+      ],
+      [
+        "2026-11-09",
+        "2026-11-11"
+      ],
+      [
+        "2026-12-07",
+        "2026-12-09"
+      ]
+    ],
+    "bleikt": [
+      [
+        "2026-01-12",
+        "2026-01-14"
+      ],
+      [
+        "2026-02-09",
+        "2026-02-11"
+      ],
+      [
+        "2026-03-09",
+        "2026-03-11"
+      ],
+      [
+        "2026-04-06",
+        "2026-04-08"
+      ],
+      [
+        "2026-05-04",
+        "2026-05-06"
+      ],
+      [
+        "2026-06-01",
+        "2026-06-03"
+      ],
+      [
+        "2026-06-29",
+        "2026-07-01"
+      ],
+      [
+        "2026-07-27",
+        "2026-07-29"
+      ],
+      [
+        "2026-08-24",
+        "2026-08-26"
+      ],
+      [
+        "2026-09-21",
+        "2026-09-23"
+      ],
+      [
+        "2026-10-19",
+        "2026-10-21"
+      ],
+      [
+        "2026-11-16",
+        "2026-11-18"
+      ],
+      [
+        "2026-12-14",
+        "2026-12-16"
+      ]
+    ]
+  }
+};
+
+const TAG = 'akureyri-sorphirda-card';
+const ZONES = {
+  gult: ['Gult', '#e7c300'], appelsinugult: ['Appelsínugult', '#e67e22'],
+  rautt: ['Rautt', '#e53935'], ljosblatt: ['Ljósblátt', '#42b5e8'],
+  dokkblatt: ['Dökkblátt', '#2967b7'], fjolublatt: ['Fjólublátt', '#803db1'],
+  graent: ['Grænt', '#2eaa60'], bleikt: ['Bleikt', '#eb48a6']
+};
+const BINS = [
+  {name:'Blandaður úrgangur', color:'#50565f', light:'#858b92', group:'sorp', icon:'<path d="M45 49h10l-2 6c8 8 12 13 8 18H39c-4-5 0-10 8-18z" fill="white"/>'},
+  {name:'Matarleifar', color:'#23834c', light:'#4cb575', group:'sorp', icon:'<path d="M38 71Q32 47 64 45Q69 73 43 74Z" fill="white"/><path d="M37 77 60 51" stroke="#23834c" stroke-width="2.5"/>'},
+  {name:'Pappír og pappi', color:'#236eb6', light:'#4b9de4', group:'endurvinnsla', icon:'<path d="M39 47h14l9 9v18H39z" fill="white"/><path d="M53 47v9h9M43 62h15M43 67h15" fill="none" stroke="#236eb6" stroke-width="2"/>'},
+  {name:'Plastumbúðir', color:'#873cad', light:'#b76dd5', group:'endurvinnsla', icon:'<path d="M46 46h8v8l6 6v14H40V60l6-6z" fill="white"/>'}
+];
+const DEFAULTS = {title:'Sorphirða Akureyri', svaedi_sorp:'gult', svaedi_endurvinnsla:'gult', show_countdown:true, show_images:true, columns:2};
+const MONTHS = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
+const DAY = 86400000;
+const dateFormatter = new Intl.DateTimeFormat('en-CA', {timeZone:'Atlantic/Reykjavik',year:'numeric',month:'2-digit',day:'2-digit'});
+function todayISO(now = new Date()) {
+  const p = Object.fromEntries(dateFormatter.formatToParts(now).map(({type,value})=>[type,value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function dayNumber(iso) { return Date.parse(iso+'T00:00:00Z') / DAY; }
+function nextCollection(group, zone, today) {
+  const entry = SCHEDULE[group][zone].find(([,end])=>end >= today);
+  if (!entry) return null;
+  return {start:entry[0],end:entry[1],days:dayNumber(entry[0])-dayNumber(today)};
+}
+function dateText(iso) {
+  const [,m,d] = iso.split('-').map(Number);
+  return `${d}. ${MONTHS[m-1]}`;
+}
+function rangeText({start,end}) {
+  if (start === end) return dateText(start);
+  if (start.slice(0,7) === end.slice(0,7)) return `${Number(start.slice(8))}.–${dateText(end)}`;
+  return `${dateText(start)} – ${dateText(end)}`;
+}
+function statusText(event) {
+  if (!event) return 'Nýtt dagatal vantar';
+  if (event.days <= 0) return event.start === event.end ? 'Í dag!' : 'Tæmingartímabil í gangi';
+  return event.days === 1 ? 'Á morgun' : `Eftir ${event.days} daga`;
+}
+function binSVG(b) {
+  return `<svg viewBox="0 0 100 112" aria-hidden="true" class="bin-image" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="50" cy="106" rx="33" ry="4" fill="#777" opacity=".17"/>
+    <rect x="20" y="90" width="14" height="17" rx="5" fill="#25272a"/><rect x="66" y="90" width="14" height="17" rx="5" fill="#25272a"/>
+    <path d="M16 25H84L76 97Q75 101 70 101H30Q25 101 24 97Z" fill="${b.color}"/>
+    <path d="M21 27H28L35 97H30Z" fill="white" opacity=".18"/><path d="M75 27H82L74 97H68Z" fill="black" opacity=".13"/>
+    <rect x="11" y="15" width="78" height="12" rx="3" fill="${b.light}"/><rect x="34" y="8" width="32" height="7" rx="3" fill="${b.color}"/>
+    <rect x="32" y="40" width="36" height="39" rx="4" fill="white" opacity=".18"/>${b.icon}</svg>`;
+}
+const CSS = `
+:host { display:block; color:var(--primary-text-color,#222); }
+ha-card { display:block; overflow:hidden; background:var(--ha-card-background,var(--card-background-color,#fff)); border-radius:var(--ha-card-border-radius,12px); }
+* {box-sizing:border-box;}
+.wrap {padding:16px; container-type:inline-size;}
+.header {display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+.header[hidden] {display:none;}
+.header ha-icon {color:var(--secondary-text-color,#666); --mdc-icon-size:24px;}
+h2 {font-size:20px; font-weight:600; margin:0; line-height:1.25; overflow-wrap:anywhere;}
+.zones {display:flex; flex-wrap:wrap; gap:6px 12px; margin:0 0 14px; font-size:12px; color:var(--secondary-text-color,#666);}
+.zone {display:inline-flex; align-items:center; gap:5px;}
+.dot {width:10px;height:10px;border-radius:50%;background:var(--zone);border:1px solid #7775;flex:none;}
+.grid {display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:10px;}
+.tile {min-width:0; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:13px 7px; border:1px solid var(--divider-color,#d9dee5); border-radius:12px; border-top:3px solid var(--bin); background:var(--secondary-background-color,#f6f8fa);}
+.bin-image {width:86px;height:96px; max-width:100%; display:block; margin:0 auto 2px;}
+.name {font-size:13px; font-weight:600; overflow-wrap:anywhere;}
+.date {font-size:17px; font-weight:700; line-height:1.25; overflow-wrap:anywhere;}
+.status {font-size:12px;color:var(--secondary-text-color,#666);}
+.tile.soon {border-color:var(--bin);}
+.soon .status {font-weight:700;color:var(--primary-text-color,#222);}
+.footer {margin-top:13px; font-size:12px; color:var(--secondary-text-color,#666); line-height:1.5;}
+.footer a {color:var(--primary-color,#1565a9);}
+.warning {margin-top:8px; font-weight:600;color:var(--warning-color,#a35b00);}
+@container (max-width:520px) {.grid {grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr));}}
+@container (max-width:220px) {.grid {grid-template-columns:1fr;}}
+`;
+class AkureyriSorphirdaCard extends HTMLElement {
+  constructor() { super(); this.attachShadow({mode:'open'}); }
+  static getStubConfig() {return {...DEFAULTS};}
+  setConfig(config) {
+    const c = {...DEFAULTS,...config};
+    for (const [key,group] of [['svaedi_sorp','sorp'],['svaedi_endurvinnsla','endurvinnsla']]) {
+      if (!Object.prototype.hasOwnProperty.call(SCHEDULE[group],c[key])) throw new Error(`${key}: Veldu ${Object.keys(SCHEDULE[group]).join(', ')}`);
+    }
+    if (![1,2,4].includes(c.columns)) throw new Error('columns: veldu 1, 2 eða 4');
+    for (const key of ['show_countdown','show_images']) if (typeof c[key] !== 'boolean') throw new Error(`${key}: true eða false`);
+    if (typeof c.title !== 'string') throw new Error('title: þarf að vera texti');
+    this._config = c; this._render();
+  }
+  connectedCallback() {
+    if (this._timer) clearInterval(this._timer);
+    this._timer = setInterval(()=>{if (this._config && todayISO() !== this._day) this._render();},15000);
+    this._render();
+  }
+  disconnectedCallback() {clearInterval(this._timer); this._timer = null;}
+  set hass(value) {if (this._config && todayISO() !== this._day) this._render();}
+  getCardSize() {return this._config?.columns === 1 ? 12 : this._config?.show_images === false ? 4 : 7;}
+  getGridOptions() {return {columns:12, rows:'auto', min_columns:6};}
+  _render() {
+    if (!this._config) return;
+    const c=this._config, today=todayISO(); this._day=today;
+    const events = {sorp:nextCollection('sorp',c.svaedi_sorp,today), endurvinnsla:nextCollection('endurvinnsla',c.svaedi_endurvinnsla,today)};
+    const zone = (key,label) => `<span class="zone"><span class="dot" style="--zone:${ZONES[key][1]}"></span>${label}: ${ZONES[key][0]}</span>`;
+    const tiles = BINS.map(b=>{
+      const e=events[b.group]; const soon=e && e.days<=1;
+      return `<section class="tile${soon?' soon':''}" style="--bin:${b.color}">${c.show_images?binSVG(b):''}<div class="name">${b.name}</div><div class="date">${e?rangeText(e):'Engin skráð tæming'}</div>${(c.show_countdown||!e)?`<div class="status">${statusText(e)}</div>`:''}</section>`;
+    }).join('');
+    const active = Object.values(events).filter(Boolean).sort((a,b)=>a.days-b.days)[0];
+    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card><div class="wrap" style="--cols:${c.columns};--mobile-cols:${Math.min(c.columns,2)}"><div class="header"${c.title?'':' hidden'}><ha-icon icon="mdi:trash-can-outline"></ha-icon><h2></h2></div><div class="zones">${zone(c.svaedi_sorp,'Sorp')}${zone(c.svaedi_endurvinnsla,'Endurvinnsla')}</div><div class="grid">${tiles}</div><div class="footer">${c.show_countdown&&active?`<div>Næsta tæming: ${statusText(active)}</div>`:''}<div>Dagatal 2026 · <a href="https://www.terra.is/um-terra/mottokustodvar/akureyri" target="_blank" rel="noopener noreferrer">Terra / Akureyri</a></div>${Object.values(events).some(x=>!x)?'<div class="warning">Athugaðu nýtt sorphirðudagatal eða uppfærslu kortsins.</div>':''}</div></div></ha-card>`;
+    this.shadowRoot.querySelector('h2').textContent=c.title;
+  }
+}
+if (!customElements.get(TAG)) customElements.define(TAG,AkureyriSorphirdaCard);
+window.customCards = window.customCards || [];
+if (!window.customCards.some(c=>c.type===TAG)) window.customCards.push({type:TAG,name:'Akureyri Sorphirða Card',description:'Sorphirða á Akureyri – fjórir flokkar, öll litasvæði og niðurtalning.',preview:true});
