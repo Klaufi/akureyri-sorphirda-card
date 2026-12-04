@@ -1,4 +1,4 @@
-/* Akureyri Sorphirða Card v2.0.0 — optional integration and month calendar. */
+/* Akureyri Sorphirða Card v3.0.0 */
 const SCHEDULE = {
   "sorp": {
     "gult": [
@@ -1075,7 +1075,7 @@ const SCHEDULE = {
 };
 
 const TAG = 'akureyri-sorphirda-card';
-const ZONES = {
+const ZONES = {sameiginlegt:['Sameiginlegt dagatal','#64748b'],
   gult: ['Gult', '#e7c300'], appelsinugult: ['Appelsínugult', '#e67e22'],
   rautt: ['Rautt', '#e53935'], ljosblatt: ['Ljósblátt', '#42b5e8'],
   dokkblatt: ['Dökkblátt', '#2967b7'], fjolublatt: ['Fjólublátt', '#803db1'],
@@ -1108,7 +1108,33 @@ const BINS = [
   {name:'Pappír og pappi', color:'#236eb6', light:'#4b9de4', group:'endurvinnsla', icon:'<path d="M39 47h14l9 9v18H39z" fill="white"/><path d="M53 47v9h9M43 62h15M43 67h15" fill="none" stroke="#236eb6" stroke-width="2"/>'},
   {name:'Plastumbúðir', color:'#873cad', light:'#b76dd5', group:'endurvinnsla', icon:'<path d="M46 46h8v8l6 6v14H40V60l6-6z" fill="white"/>'}
 ];
-const DEFAULTS = {title:'Sorphirða Akureyri', svaedi_sorp:'gult', svaedi_endurvinnsla:'gult', show_countdown:true, show_images:true, show_area_names:true, columns:2, style:'classic',use_integration:false,calendar_scope:'home',calendar_colors:'waste'};
+const MUNICIPALITIES = {
+  akureyri: {name:'Akureyri', neighborhoods:{}},
+  horgarsveit: {name:'Hörgársveit', neighborhoods:{
+    lonsbakki:'Lónsbakki', hagabyggd:'Hagabyggð', hjalteyri:'Hjalteyri', dreifbyli:'Dreifbýli'
+  }},
+  eyjafjardarsveit: {name:'Eyjafjarðarsveit', neighborhoods:{
+    hrafnagilshverfi:'Hrafnagilshverfi', olduhverfi:'Ölduhverfi', dreifbyli:'Dreifbýli'
+  }}
+};
+const SHARED_ROUTE = 'sameiginlegt';
+const PROVISIONAL_FROM = '2027-01-01';
+const PROVISIONAL_UNTIL = '2027-01-31';
+// Working assumptions for January only: fortnightly mixed/food collection
+// and a four-week paper/plastic round. Week selection is unverified.
+// Eyjafjarðarsveit spans the published Monday–Wednesday collection pattern
+// without assigning either side of Miðbraut to a specific neighborhood.
+const REGIONAL_ESTIMATES = {
+  horgarsveit: {
+    sorp: [['2027-01-11','2027-01-11'], ['2027-01-25','2027-01-25']],
+    endurvinnsla: [['2027-01-04','2027-01-04']]
+  },
+  eyjafjardarsveit: {
+    sorp: [['2027-01-11','2027-01-13'], ['2027-01-25','2027-01-27']],
+    endurvinnsla: [['2027-01-04','2027-01-06']]
+  }
+};
+const DEFAULTS = {municipality:'akureyri', neighborhood:'dreifbyli', title:'Sorphirða Akureyri', svaedi_sorp:'gult', svaedi_endurvinnsla:'gult', show_countdown:true, show_images:true, show_area_names:true, columns:2, style:'classic',use_integration:false,calendar_scope:'home',calendar_colors:'waste'};
 const MONTHS = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
 const DAY = 86400000;
 const dateFormatter = new Intl.DateTimeFormat('en-CA', {timeZone:'Atlantic/Reykjavik',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -1122,6 +1148,63 @@ function nextCollection(group, zone, today, schedule=SCHEDULE) {
   if (!entry) return null;
   return {start:entry[0],end:entry[1],days:dayNumber(entry[0])-dayNumber(today)};
 }
+function mostCommon(values) {
+  const counts = new Map();
+  for (const value of values) counts.set(value,(counts.get(value)||0)+1);
+  return [...counts].sort((a,b)=>b[1]-a[1])[0]?.[0];
+}
+function dateFromNumber(day) {
+  return new Date(day*DAY).toISOString().slice(0,10);
+}
+function provisionalWindows(windows, validUntil) {
+  if (validUntil < '2026-12-01' || validUntil >= PROVISIONAL_UNTIL) return [];
+  const recent = windows.slice(-7).map(([a,b])=>[dayNumber(a),dayNumber(b)]);
+  if (recent.length<3) return [];
+  const intervals = recent.slice(1).map(([start],i)=>start-recent[i][0]);
+  const cadence = intervals.filter(days=>days>0 && days%7===0);
+  const interval = mostCommon(cadence);
+  if (!interval || cadence.filter(days=>days===interval).length<2) return [];
+  // Anchor the estimate to the most frequent weekday so a holiday shift does
+  // not carry over. Keep only future days that the published calendar lacks.
+  const weekday = mostCommon(recent.map(([start])=>(start+4)%7));
+  const anchor = recent.filter(([start])=>(start+4)%7===weekday).at(-1)[0];
+  const span = mostCommon(recent.map(([start,end])=>end-start));
+  const lower = dayNumber(validUntil < PROVISIONAL_FROM ? PROVISIONAL_FROM : dateFromNumber(dayNumber(validUntil)+1));
+  const upper = dayNumber(PROVISIONAL_UNTIL);
+  const result = [];
+  for (let start=anchor+interval; start<=upper; start+=interval) {
+    if (start+span>=lower) result.push([dateFromNumber(Math.max(start,lower)),dateFromNumber(Math.min(start+span,upper))]);
+  }
+  return result;
+}
+function displayEstimates(source, group, zone) {
+  if (zone===SHARED_ROUTE && Object.hasOwn(REGIONAL_ESTIMATES,source.municipality)) {
+    const lastPublishedDay=source.valid_until;
+    return REGIONAL_ESTIMATES[source.municipality][group].filter(([start,end])=>end>lastPublishedDay)
+      .map(([start,end])=>[start>lastPublishedDay?start:dateFromNumber(dayNumber(lastPublishedDay)+1),end]);
+  }
+  return provisionalWindows(source.schedule[group]?.[zone]||[],source.valid_until);
+}
+function displayCollection(source, group, zone, today) {
+  const published = nextCollection(group,zone,today,source.schedule);
+  if (published) return published;
+  const windows = displayEstimates(source,group,zone);
+  const window = windows.find(([,end])=>end>=today);
+  if (!window) return null;
+  return {start:window[0],end:window[1],days:dayNumber(window[0])-dayNumber(today),provisional:true};
+}
+function standaloneSource(municipality) {
+  if (municipality==='akureyri') return {year:2026,valid_from:'2026-01-01',valid_until:'2026-12-31',schedule:SCHEDULE,areas:AREA_NAMES};
+  return {
+    municipality,year:2026,valid_from:'2026-01-01',valid_until:'',
+    schedule:{sorp:{[SHARED_ROUTE]:[]},endurvinnsla:{[SHARED_ROUTE]:[]}},
+    areas:{sorp:{[SHARED_ROUTE]:'Sameiginlegt dagatal'},endurvinnsla:{[SHARED_ROUTE]:'Sameiginlegt dagatal'}}
+  };
+}
+function regionalLabel(config) {
+  const {name,neighborhoods}=MUNICIPALITIES[config.municipality];
+  return escapeHTML([name, neighborhoods[config.neighborhood]].filter(Boolean).join(' · '));
+}
 function dateText(iso) {
   const [,m,d] = iso.split('-').map(Number);
   return `${d}. ${MONTHS[m-1]}`;
@@ -1133,6 +1216,7 @@ function rangeText({start,end}) {
 }
 function statusText(event) {
   if (!event) return 'Nýtt dagatal vantar';
+  if (event.provisional) return 'Óstaðfest viðmið';
   if (event.days <= 0) return event.start === event.end ? 'Í dag!' : 'Tæmingartímabil í gangi';
   return event.days === 1 ? 'Á morgun' : `Eftir ${event.days} daga`;
 }
@@ -1170,6 +1254,8 @@ h2 {font-size:20px; font-weight:600; margin:0; line-height:1.25; overflow-wrap:a
 .soon .status {font-weight:700;color:var(--primary-text-color,#222);}
 .footer {margin-top:13px; font-size:12px; color:var(--secondary-text-color,#666); line-height:1.5;}
 .footer a {color:var(--primary-color,#1565a9);}
+.tile.provisional .date {color:var(--secondary-text-color,#666);}
+.tile.provisional {border-top-color:color-mix(in srgb,var(--bin) 45%,var(--divider-color,#d9dee5));}
 .warning {margin-top:8px; font-weight:600;color:var(--warning-color,#a35b00);}
 @container (max-width:520px) {.grid {grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr));}}
 @container (max-width:220px) {.grid {grid-template-columns:1fr;}}
@@ -1204,11 +1290,16 @@ function monthEvents(source,config,iso){
     const zones=config.calendar_scope==='all'?Object.keys(source.schedule[group]||{}):[chosen];
     for(const z of zones){
       if(!ZONES[z])continue;
-      for(const [a,b] of source.schedule[group]?.[z]||[]){
+      const published=source.schedule[group]?.[z]||[];
+      const provisional=iso>=PROVISIONAL_FROM&&iso<=PROVISIONAL_UNTIL
+        ? displayEstimates(source,group,z) : [];
+      const windows=[...published.map(([a,b])=>({a,b,provisional:false})),
+        ...provisional.map(([a,b])=>({a,b,provisional:true}))];
+      for(const {a,b,provisional} of windows){
         if(a>iso||b<iso)continue;
         const bins=BINS.filter(x=>x.group===group);
-        if(config.calendar_colors==='zone')entries.push({color:ZONES[z][1],name:`${ZONES[z][0]} · ${bins.map(b=>b.name).join(' / ')}`,group,zone:z,a,b});
-        else for(const bin of bins)entries.push({color:bin.color,name:bin.name,group,zone:z,a,b});
+        if(config.calendar_colors==='zone')entries.push({color:ZONES[z][1],name:`${ZONES[z][0]} · ${bins.map(b=>b.name).join(' / ')}`,group,zone:z,a,b,provisional});
+        else for(const bin of bins)entries.push({color:bin.color,name:bin.name,group,zone:z,a,b,provisional});
       }
     }
   }
@@ -1223,6 +1314,8 @@ const MONTH_CSS=`
 .day-cell.today{border:2px solid var(--primary-color,#039be5);}.day-cell.selected{outline:2px solid var(--primary-color,#039be5);outline-offset:-2px;}
 .day-cell:focus-visible,.month-nav button:focus-visible{outline:2px solid var(--primary-color,#039be5);}
 .marks{display:flex;flex-wrap:wrap;gap:3px;}.mark{height:8px;width:8px;border-radius:50%;display:inline-block;flex:none;}
+.mark.later {opacity:.5;}
+.mark.provisional {opacity:.58;border:2px solid var(--mark);background:transparent;}
 .month-legend{display:flex;flex-wrap:wrap;gap:7px 12px;font-size:11px;margin:12px 0;}.month-legend span{display:flex;align-items:center;gap:5px;}
 .day-details{border-top:1px solid var(--divider-color,#ddd);padding-top:10px;margin-top:10px;font-size:12px;}.detail-row{display:flex;gap:7px;align-items:flex-start;margin-top:8px;line-height:1.4;}.detail-row .mark{margin-top:4px;}
 @container(max-width:300px){.day-cell{min-height:48px;padding:3px 2px;}.mark{width:6px;height:6px;}.weekday{font-size:9px;}}
@@ -1233,6 +1326,8 @@ class AkureyriSorphirdaCard extends HTMLElement {
   static getConfigElement() {return document.createElement(EDITOR_TAG);}
   setConfig(config) {
     const c = {...DEFAULTS,...config};
+    if (!Object.hasOwn(MUNICIPALITIES,c.municipality)) throw new Error('Veldu gilt sveitarfélag.');
+    if (c.municipality!=='akureyri'&&!Object.hasOwn(MUNICIPALITIES[c.municipality].neighborhoods,c.neighborhood)) throw new Error('Veldu gilt hverfi eða svæði.');
     for (const [key,group] of [['svaedi_sorp','sorp'],['svaedi_endurvinnsla','endurvinnsla']]) {
       if (!Object.prototype.hasOwnProperty.call(SCHEDULE[group],c[key])) throw new Error(`${key}: Veldu ${Object.keys(SCHEDULE[group]).map(z=>`${z}: ${AREA_NAMES[group][z]}`).join('; ')}`);
     }
@@ -1260,18 +1355,26 @@ class AkureyriSorphirdaCard extends HTMLElement {
     const c={...this._config}, today=todayISO(); this._day=today;
     const data=this._integrationData();this._lastData=data;
     if(c.use_integration&&!data){this.shadowRoot.innerHTML=`<style>${CSS}</style><ha-card><div class="wrap">Dagatalsgögn fundust ekki. Settu upp Akureyri Sorphirða integration eða slökktu á „Nota integration“ í stillingum kortsins.</div></ha-card>`;return;}
-    const source=c.use_integration?data:{year:2026,valid_from:'2026-01-01',valid_until:'2026-12-31',schedule:SCHEDULE,areas:AREA_NAMES};
-    if(c.use_integration){c.svaedi_sorp=source.selected.sorp;c.svaedi_endurvinnsla=source.selected.endurvinnsla;}
+    const source=c.use_integration?data:standaloneSource(c.municipality);
+    if(c.use_integration){
+      c.municipality=Object.hasOwn(MUNICIPALITIES,data.municipality)?data.municipality:'akureyri';
+      c.neighborhood=data.neighborhood;
+      c.svaedi_sorp=source.selected.sorp;
+      c.svaedi_endurvinnsla=source.selected.endurvinnsla;
+    }else if(c.municipality!=='akureyri'){
+      c.svaedi_sorp=c.svaedi_endurvinnsla=SHARED_ROUTE;
+    }
+    if(c.municipality!=='akureyri' && c.title===DEFAULTS.title) c.title=`Sorphirða · ${MUNICIPALITIES[c.municipality].name}`;
     if(c.style==='calendar'){this._renderMonth(c,source,today);return;}
-    const events = {sorp:nextCollection('sorp',c.svaedi_sorp,today,source.schedule), endurvinnsla:nextCollection('endurvinnsla',c.svaedi_endurvinnsla,today,source.schedule)};
+    const events = {sorp:displayCollection(source,'sorp',c.svaedi_sorp,today), endurvinnsla:displayCollection(source,'endurvinnsla',c.svaedi_endurvinnsla,today)};
     const zone = (group,key,label) => `<div class="zone"><span class="dot" style="--zone:${ZONES[key][1]}" aria-hidden="true"></span><div class="zone-text"><span class="zone-title">${label} – ${ZONES[key][0]}</span>${c.show_area_names?`<span class="zone-area">${escapeHTML(source.areas[group]?.[key]||AREA_NAMES[group][key])}</span>`:''}</div></div>`;
     const tiles = BINS.map(b=>{
-      const e=events[b.group]; const soon=e && e.days<=1;
+      const e=events[b.group]; const soon=e && !e.provisional && e.days<=1;
       const image = c.show_images ? (c.style === 'bubble' ? `<div class="bin-circle">${binSVG(b)}</div>` : binSVG(b)) : '';
-      return `<section class="tile${soon?' soon':''}${c.show_images?'':' no-image'}" style="--bin:${b.color}">${image}<div class="tile-text"><div class="name">${b.name}</div><div class="date">${e?rangeText(e):'Engin skráð tæming'}</div>${(c.show_countdown||!e)?`<div class="status">${statusText(e)}</div>`:''}</div></section>`;
+      return `<section class="tile${soon?' soon':''}${e?.provisional?' provisional':''}${c.show_images?'':' no-image'}" style="--bin:${b.color}">${image}<div class="tile-text"><div class="name">${b.name}</div><div class="date">${e?rangeText(e):'Engin skráð tæming'}</div>${(c.show_countdown||!e||e.provisional)?`<div class="status">${statusText(e)}</div>`:''}</div></section>`;
     }).join('');
     const active = Object.values(events).filter(Boolean).sort((a,b)=>a.days-b.days)[0];
-    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card class="${c.style}"><div class="wrap" style="--cols:${c.columns};--mobile-cols:${Math.min(c.columns,2)};--bubble-cols:${Math.min(c.columns,2)}"><div class="header"${c.title?'':' hidden'}><ha-icon icon="mdi:trash-can-outline"></ha-icon><h2></h2></div><div class="zones">${zone('sorp',c.svaedi_sorp,'Sorp')}${zone('endurvinnsla',c.svaedi_endurvinnsla,'Endurvinnsla')}</div><div class="grid">${tiles}</div><div class="footer">${c.show_countdown&&active?`<div>Næsta tæming: ${statusText(active)}</div>`:''}<div>Dagatal ${escapeHTML(source.year)} · <a href="https://www.terra.is/um-terra/mottokustodvar/akureyri" target="_blank" rel="noopener noreferrer">Terra / Akureyri</a></div>${Object.values(events).some(x=>!x)?'<div class="warning">Athugaðu nýtt sorphirðudagatal eða uppfærslu kortsins.</div>':''}</div></div></ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card class="${c.style}"><div class="wrap" style="--cols:${c.columns};--mobile-cols:${Math.min(c.columns,2)};--bubble-cols:${Math.min(c.columns,2)}"><div class="header"${c.title?'':' hidden'}><ha-icon icon="mdi:trash-can-outline"></ha-icon><h2></h2></div><div class="zones">${c.municipality==='akureyri'?zone('sorp',c.svaedi_sorp,'Sorp')+zone('endurvinnsla',c.svaedi_endurvinnsla,'Endurvinnsla'):regionalLabel(c)}</div><div class="grid">${tiles}</div><div class="footer">${c.show_countdown&&active&&!active.provisional?`<div>Næsta tæming: ${statusText(active)}</div>`:''}${c.municipality==='akureyri'?'<div><a href="https://www.terra.is/um-terra/mottokustodvar/akureyri" target="_blank" rel="noopener noreferrer">Terra / Akureyri</a></div>':''}${Object.values(events).some(x=>!x)?'<div class="warning">Athugaðu nýtt sorphirðudagatal eða uppfærslu kortsins.</div>':''}</div></div></ha-card>`;
     this.shadowRoot.querySelector('h2').textContent=c.title;
   }
   _renderMonth(c,source,today){
@@ -1281,17 +1384,24 @@ class AkureyriSorphirdaCard extends HTMLElement {
     const pad=(first.getUTCDay()+6)%7;
     const iso=d=>`${current}-${String(d).padStart(2,'0')}`;
     const selected=this._selectedDay?.startsWith(current)?this._selectedDay:(today.startsWith(current)?today:iso(1));this._selectedDay=selected;
-    const dots=list=>list.map(e=>`<span class="mark" style="background:${e.color}"></span>`).join('');
+    const dot=(event,day)=>event.provisional
+      ? `<span class="mark provisional" style="--mark:${event.color}"></span>`
+      : `<span class="mark${event.a===day?'':' later'}" style="background:${event.color}"></span>`;
     const cells=Array.from({length:pad},()=>'<div aria-hidden="true"></div>').join('')+Array.from({length:count},(_,i)=>{
       const d=i+1,key=iso(d),events=monthEvents(source,c,key);
-      const marks=[...new Map(events.map(e=>[`${e.color}-${e.group}`,e])).values()];
-      return `<button class="day-cell${key===today?' today':''}${key===selected?' selected':''}" data-day="${key}" aria-label="${d}. ${MONTHS[month-1]}, ${events.length} skráningar" aria-pressed="${key===selected}"><span>${d}</span><span class="marks">${dots(marks)}</span></button>`;
+      const marks = new Map();
+      for (const event of events) {
+        const id=`${event.color}-${event.group}`, previous=marks.get(id);
+        if (!previous || previous.provisional || (!event.provisional && event.a===key)) marks.set(id,event);
+      }
+      return `<button class="day-cell${key===today?' today':''}${key===selected?' selected':''}" data-day="${key}" aria-label="${d}. ${MONTHS[month-1]}, ${events.length} skráningar" aria-pressed="${key===selected}"><span>${d}</span><span class="marks">${[...marks.values()].map(e=>dot(e,key)).join('')}</span></button>`;
     }).join('');
-    const legends=c.calendar_colors==='zone'?Object.entries(ZONES).map(([z,[name,color]])=>({name,color})):BINS;
+    const legends=c.calendar_colors==='zone'?[...new Set(Object.values(source.schedule).flatMap(Object.keys))].map(z=>({name:ZONES[z][0],color:ZONES[z][1]})):BINS;
     const details=monthEvents(source,c,selected);
-    const rows=details.map(e=>`<div class="detail-row"><span class="mark" style="background:${e.color}"></span><div><strong>${escapeHTML(e.name)}</strong><div>${escapeHTML(ZONES[e.zone][0])}: ${escapeHTML(source.areas[e.group]?.[e.zone]||'')} · ${rangeText({start:e.a,end:e.b})}${e.a===e.b?'':' (tæmingartímabil)'}</div></div></div>`).join('');
+    const rows=details.map(e=>`<div class="detail-row">${dot(e,selected)}<div><strong>${escapeHTML(e.name)}</strong><div>${escapeHTML(e.zone===SHARED_ROUTE?ZONES[e.zone][0]:ZONES[e.zone][0]+': '+(source.areas[e.group]?.[e.zone]||''))} · ${rangeText({start:e.a,end:e.b})}${e.provisional?' · Óstaðfest viðmið':e.a===e.b?'':' (tæmingartímabil)'}</div></div></div>`).join('');
     const known=selected>=source.valid_from&&selected<=source.valid_until;
-    this.shadowRoot.innerHTML=`<style>${CSS}${MONTH_CSS}</style><ha-card><div class="wrap"><div class="header"${c.title?'':' hidden'}><ha-icon icon="mdi:calendar-month"></ha-icon><h2></h2></div><div class="month-nav"><button id="prev" aria-label="Fyrri mánuður">‹</button><strong>${MONTHS[month-1]} ${year}</strong><button id="next" aria-label="Næsti mánuður">›</button></div><div class="zones">${c.calendar_scope==='all'?'Öll litasvæði Akureyrar':`Heimili · ${ZONES[c.svaedi_sorp][0]} (sorp) / ${ZONES[c.svaedi_endurvinnsla][0]} (endurvinnsla)`}</div><div class="month-grid">${['Mán','Þri','Mið','Fim','Fös','Lau','Sun'].map(d=>`<div class="weekday">${d}</div>`).join('')}${cells}</div><div class="month-legend">${legends.map(e=>`<span><i class="mark" style="background:${e.color}"></i>${e.name}</span>`).join('')}</div><div class="day-details"><strong>${dateText(selected)}</strong>${!known?'<div class="warning">Dagatal vantar fyrir þessa dagsetningu.</div>':rows||'<div>Engin skráð tæming.</div>'}</div><div class="footer">Terra · ${escapeHTML(source.year)} · Endurvinnsla er áætlað tæmingartímabil.</div></div></ha-card>`;
+    const hasProvisional=current==='2027-01'&&Object.entries(source.schedule).some(([group,zones])=>Object.keys(zones).some(zone=>displayEstimates(source,group,zone).length));
+    this.shadowRoot.innerHTML=`<style>${CSS}${MONTH_CSS}</style><ha-card><div class="wrap"><div class="header"${c.title?'':' hidden'}><ha-icon icon="mdi:calendar-month"></ha-icon><h2></h2></div><div class="month-nav"><button id="prev" aria-label="Fyrri mánuður">‹</button><strong>${MONTHS[month-1]} ${year}</strong><button id="next" aria-label="Næsti mánuður">›</button></div><div class="zones">${c.municipality!=='akureyri'?regionalLabel(c):c.calendar_scope==='all'?'Öll litasvæði Akureyrar':`Heimili · ${ZONES[c.svaedi_sorp][0]} (sorp) / ${ZONES[c.svaedi_endurvinnsla][0]} (endurvinnsla)`}</div><div class="month-grid">${['Mán','Þri','Mið','Fim','Fös','Lau','Sun'].map(d=>`<div class="weekday">${d}</div>`).join('')}${cells}</div><div class="month-legend">${legends.map(e=>`<span><i class="mark" style="background:${e.color}"></i>${e.name}</span>`).join('')}</div><div class="day-details"><strong>${dateText(selected)}</strong>${rows||(known?'<div>Engin skráð tæming.</div>':'<div class="warning">Dagatal vantar fyrir þessa dagsetningu.</div>')}</div><div class="footer">${hasProvisional?'Holir hringir sýna óstaðfest viðmið.':'Endurvinnsla er áætlað tæmingartímabil.'}</div></div></ha-card>`;
     this.shadowRoot.querySelector('h2').textContent=c.title;
     for(const [id,step] of [['prev',-1],['next',1]])this.shadowRoot.getElementById(id).onclick=()=>{const d=new Date(Date.UTC(year,month-1+step,1));this._month=d.toISOString().slice(0,7);this._selectedDay=null;this._render();this.shadowRoot.getElementById(id)?.focus();};
     for(const button of this.shadowRoot.querySelectorAll('[data-day]'))button.onclick=()=>{this._selectedDay=button.dataset.day;this._render();this.shadowRoot.querySelector(`[data-day="${this._selectedDay}"]`)?.focus();};
@@ -1325,6 +1435,7 @@ function neighborhoodZone(group,name) {
 const COMMON_NEIGHBORHOODS = Object.values(NEIGHBORHOODS.sorp).flat().filter(name=>neighborhoodZone('endurvinnsla',name)).sort((a,b)=>a.localeCompare(b,'is'));
 const EDITOR_TAG = `${TAG}-editor`;
 const EDITOR_CSS = `
+[hidden]{display:none!important;}
 :host{display:block;color:var(--primary-text-color,#202730);font:inherit;--field-border:var(--divider-color,#c3c9d1);}
 *{box-sizing:border-box} .editor{display:grid;gap:16px;padding:4px 0 12px;}
 fieldset{min-width:0;margin:0;padding:12px;border:1px solid var(--field-border);border-radius:12px;display:grid;gap:12px;}
@@ -1353,7 +1464,9 @@ class AkureyriSorphirdaCardEditor extends HTMLElement {
     if(this.shadowRoot.querySelector('.editor'))return;
     this.shadowRoot.innerHTML=`<style>${EDITOR_CSS}</style><div class="editor">
       <label class="field">Fyrirsögn<input type="text" id="title" placeholder="Sorphirða Akureyri"></label>
-      <fieldset><legend>Hverfi og sorphirðusvæði</legend>
+      <label class="field">Sveitarfélag<select id="municipality"></select></label>
+      <label class="field" id="neighborhood-field">Hverfi eða svæði<select id="neighborhood"></select></label>
+      <fieldset id="akureyri-areas"><legend>Hverfi og sorphirðusvæði</legend>
       <label class="field">Veldu hverfi fyrir bæði dagatöl<select id="common"></select></label>
       <p class="hint">Veldu hverfi einu sinni ef það er skráð í báðum dagatölum, eða veldu hvort svæði fyrir sig hér fyrir neðan.</p>
       <label class="field">Blandaður úrgangur og matarleifar<select id="sorp"></select></label><div class="zone-info" id="sorp-info" aria-live="polite"></div>
@@ -1370,6 +1483,9 @@ class AkureyriSorphirdaCardEditor extends HTMLElement {
       <p class="hint">Kortið fylgir ljósu eða dökku þema Home Assistant. Dálkum fækkar sjálfkrafa á þröngum skjám.</p></fieldset></div>`;
     const $=id=>this.shadowRoot.getElementById(id);
     const add=(parent,value,label)=>{const option=document.createElement('option');option.value=value;option.textContent=label;parent.append(option);};
+    for (const [key,{name}] of Object.entries(MUNICIPALITIES)) add($('municipality'),key,name);
+    $('municipality').addEventListener('change',()=>this._emit({...this._config,municipality:$('municipality').value,neighborhood:'dreifbyli'}));
+    $('neighborhood').addEventListener('change',()=>this._emit({...this._config,neighborhood:$('neighborhood').value}));
     add($('common'),'','— Velja hvort svæði fyrir sig —');
     for(const name of COMMON_NEIGHBORHOODS)add($('common'),name,name);
     for(const group of Object.keys(NEIGHBORHOODS)){
@@ -1400,6 +1516,14 @@ class AkureyriSorphirdaCardEditor extends HTMLElement {
   _sync(){
     const $=id=>this.shadowRoot.getElementById(id),c=this._config;
     if(!$('title'))return;
+    const region = MUNICIPALITIES[c.municipality]||MUNICIPALITIES.akureyri;
+    const standalone = !c.use_integration;
+    $('municipality').value=c.municipality;
+    $('municipality').disabled=!standalone;
+    $('akureyri-areas').hidden=c.municipality!=='akureyri'||!standalone;
+    $('neighborhood-field').hidden=c.municipality==='akureyri'||!standalone;
+    $('neighborhood').replaceChildren(...Object.entries(region.neighborhoods).map(([key,name])=>new Option(name,key)));
+    $('neighborhood').value=c.neighborhood;
     if($('title').value!==c.title)$('title').value=c.title;
     $('style').value=c.style;$('columns').value=String(c.columns);$('calendar_scope').value=c.calendar_scope;$('calendar_colors').value=c.calendar_colors;
     for(const key of ['show_images','show_countdown','show_area_names','use_integration'])$(key).checked=c[key]===true;
