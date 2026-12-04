@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const context = {HTMLElement:class {}, customElements:{get:()=>undefined,define:()=>{}},window:{}};
 vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../akureyri-sorphirda-card.js'),'utf8')+'\nObject.assign(globalThis,{SCHEDULE,nextCollection,rangeText,statusText,todayISO,AkureyriSorphirdaCard});',context);
-const {SCHEDULE,nextCollection,rangeText,statusText,todayISO,AkureyriSorphirdaCard}=context;
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../akureyri-sorphirda-card.js'),'utf8')+'\nObject.assign(globalThis,{SCHEDULE,AREA_NAMES,NEIGHBORHOODS,COMMON_NEIGHBORHOODS,neighborhoodZone,nextCollection,rangeText,statusText,todayISO,AkureyriSorphirdaCard,monthEvents});',context);
+const {SCHEDULE,AREA_NAMES,NEIGHBORHOODS,COMMON_NEIGHBORHOODS,neighborhoodZone,nextCollection,rangeText,statusText,todayISO,AkureyriSorphirdaCard}=context;
 test('all 14 calendars are chronological, valid and non-overlapping',()=>{
  assert.equal(Object.keys(SCHEDULE.sorp).length,6);assert.equal(Object.keys(SCHEDULE.endurvinnsla).length,8);
  for(const group of Object.values(SCHEDULE)) for(const dates of Object.values(group)) {
@@ -34,4 +34,57 @@ test('48 configurations and invalid inputs',()=>{
  const card=Object.create(AkureyriSorphirdaCard.prototype);card._render=()=>{};
  for(const a of Object.keys(SCHEDULE.sorp))for(const b of Object.keys(SCHEDULE.endurvinnsla))card.setConfig({svaedi_sorp:a,svaedi_endurvinnsla:b});
  assert.throws(()=>card.setConfig({svaedi_sorp:'graent'}));assert.throws(()=>card.setConfig({columns:3}));assert.throws(()=>card.setConfig({show_images:'false'}));
+});
+
+test('classic remains default and both styles accept all zone combinations',()=>{
+ const card=Object.create(AkureyriSorphirdaCard.prototype);card._render=()=>{};
+ card.setConfig({}); assert.equal(card._config.style,'classic');
+ for(const style of ['classic','bubble']) for(const a of Object.keys(SCHEDULE.sorp)) for(const b of Object.keys(SCHEDULE.endurvinnsla)){
+  card.setConfig({style,svaedi_sorp:a,svaedi_endurvinnsla:b}); assert.equal(card._config.style,style);
+ }
+ assert.throws(()=>card.setConfig({style:'unknown'}));
+});
+
+ test('every calendar zone has its own area description',()=>{
+ for (const [group,zones] of Object.entries(SCHEDULE)) {
+  assert.deepEqual(Object.keys(AREA_NAMES[group]),Object.keys(zones));
+  for (const zone of Object.keys(zones)) assert.ok(AREA_NAMES[group][zone].trim().length>0);
+ }
+ assert.equal(AREA_NAMES.sorp.appelsinugult,'Miðbær, Innbær og Naustahverfi');
+ assert.notEqual(AREA_NAMES.sorp.appelsinugult,AREA_NAMES.endurvinnsla.appelsinugult);
+ const card=Object.create(AkureyriSorphirdaCard.prototype);card._render=()=>{};
+ card.setConfig({});assert.equal(card._config.show_area_names,true);
+ card.setConfig({show_area_names:false});assert.equal(card._config.show_area_names,false);
+ assert.throws(()=>card.setConfig({show_area_names:'false'}));
+ });
+
+test('individual neighborhood options match every zone description and common picker maps both calendars',()=>{
+ for(const [group,zones] of Object.entries(NEIGHBORHOODS)){
+  assert.deepEqual(Object.keys(zones),Object.keys(AREA_NAMES[group]));
+  const names=Object.values(zones).flat();assert.equal(new Set(names).size,names.length);
+  for(const [zone,list] of Object.entries(zones)){
+   for(const name of list){assert.ok(AREA_NAMES[group][zone].includes(name));assert.equal(neighborhoodZone(group,name),zone);}
+   assert.equal(list.length>1?list.slice(0,-1).join(', ')+' og '+list.at(-1):list[0],AREA_NAMES[group][zone]);
+  }
+ }
+ assert.equal(neighborhoodZone('sorp','Naustahverfi'),'appelsinugult');
+ assert.equal(neighborhoodZone('endurvinnsla','Naustahverfi'),'bleikt');
+ assert.equal(neighborhoodZone('sorp','Oddeyrin'),'rautt');
+ assert.equal(neighborhoodZone('endurvinnsla','Oddeyrin'),'graent');
+ assert.ok(!COMMON_NEIGHBORHOODS.includes('Ártún'));assert.ok(!COMMON_NEIGHBORHOODS.includes('Hagahverfi'));
+ for(const name of COMMON_NEIGHBORHOODS)for(const group of Object.keys(NEIGHBORHOODS))assert.ok(neighborhoodZone(group,name));
+ assert.equal(AkureyriSorphirdaCard.getStubConfig().type,'custom:akureyri-sorphirda-card');
+ assert.equal(typeof AkureyriSorphirdaCard.getConfigElement,'function');
+});
+
+test('month data marks only published working days and supports all zones',()=>{
+ const cfg={calendar_scope:'home',calendar_colors:'waste',svaedi_sorp:'gult',svaedi_endurvinnsla:'gult'};
+ const src={schedule:SCHEDULE};
+ assert.equal(context.monthEvents(src,cfg,'2026-12-17').length,2);
+ assert.equal(context.monthEvents(src,cfg,'2026-12-19').length,0);
+ assert.equal(context.monthEvents(src,cfg,'2026-12-21').length,2);
+ assert.equal(context.monthEvents(src,{...cfg,calendar_scope:'all',calendar_colors:'zone'},'2026-12-14').length,2);
+ const card=Object.create(AkureyriSorphirdaCard.prototype);card._render=()=>{};
+ card.setConfig({style:'calendar',use_integration:true,calendar_scope:'all',calendar_colors:'zone'});
+ assert.throws(()=>card.setConfig({calendar_scope:'invalid'}));
 });

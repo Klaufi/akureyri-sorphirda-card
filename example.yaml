@@ -1,7 +1,5 @@
 type: custom:akureyri-sorphirda-card
-title: Sorphirða Akureyri
-svaedi_sorp: gult
-svaedi_endurvinnsla: gult
-show_countdown: true
-show_images: true
-columns: 2
+style: calendar
+use_integration: true
+calendar_scope: home
+calendar_colors: waste
