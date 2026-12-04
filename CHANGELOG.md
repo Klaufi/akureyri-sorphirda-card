@@ -1,4 +1,23 @@
+# v2.0.0
+- Calendar mánaðarsýn, heimili eða öll svæði; flokkalitir eða svæðalitir.
+- Tengist valfrjálsu backend integration-i og notar þar stillt svæði og gögn.
+- Visual Editor stýrir nýjum valkostum; Classic og Bubble óbreytt að meginstefnu.
+- 2026 gögn eingöngu. Kortið keyrir líka sjálfstætt.
+
 # Breytingaskrá
+
+## v1.1.0
+
+- Innbyggður Visual Editor: einstök hverfi, sameiginlegt hverfaval fyrir bæði dagatöl, aðskilin litasvæði og allar útlitsstillingar.
+- Eldri YAML áfram samhæft; engir aukahlutir nauðsynlegir.
+
+- Hverfaheiti sýnd með litnum í báðum útlitum; aðskilin fyrir hvort dagatal.
+- Valfrjáls `show_area_names: false` felur hverfaheitin.
+
+- Ný valfrjáls `style: bubble` stilling með láréttum, ávölum einingum.
+- Klassískt útlit áfram sjálfgefið (`style: classic`).
+- Uppfærð forsýning, README og sjálfvirk próf.
+- Dagatöl 2026 óbreytt.
 
 ## v1.0.0
 
