@@ -20,4 +20,4 @@ Sjáðu hvenær sorp, matarleifar, pappír og plast eru sótt í þínu hverfi. 
 
 ![Mánaðarsýn kortsins](docs/preview-calendar.png)
 
-Innbyggða dagatalið gildir til **31. desember 2026**. Tímabil fyrir pappír og plast eru áætluð. Nákvæmur tæmingardagur heimilis innan tímabils getur verið breytilegur. [Sorphirðudagatöl Terra](https://www.terra.is/um-terra/mottokustodvar/akureyri)
+Innbyggða dagatal Akureyrar gildir til **31. desember 2026**. Í janúar 2027 sýnir kortið óstaðfest viðmið þar sem fyrri losunartíðni gefur tilefni til. Classic og Bubble merkja dagsetningarnar **Óstaðfest viðmið**. Í mánaðarsýn eru viðmiðin daufir, holir hringir. Í birtu tæmingartímabili fær fyrsti dagurinn fylltan punkt í fullum lit og síðari merktir dagar daufari fyllta punkta. Tímabil fyrir pappír og plast eru áætluð. Nákvæmur tæmingardagur heimilis innan tímabils getur verið breytilegur. [Sorphirðudagatöl Terra](https://www.terra.is/um-terra/mottokustodvar/akureyri)

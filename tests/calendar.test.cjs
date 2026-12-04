@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const context = {HTMLElement:class {}, customElements:{get:()=>undefined,define:()=>{}},window:{}};
 vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../akureyri-sorphirda-card.js'),'utf8')+'\nObject.assign(globalThis,{SCHEDULE,AREA_NAMES,NEIGHBORHOODS,COMMON_NEIGHBORHOODS,neighborhoodZone,nextCollection,rangeText,statusText,todayISO,AkureyriSorphirdaCard,monthEvents});',context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../akureyri-sorphirda-card.js'),'utf8')+'\nObject.assign(globalThis,{SCHEDULE,AREA_NAMES,NEIGHBORHOODS,COMMON_NEIGHBORHOODS,neighborhoodZone,nextCollection,rangeText,statusText,todayISO,AkureyriSorphirdaCard,monthEvents,provisionalWindows,displayCollection,standaloneSource});',context);
 const {SCHEDULE,AREA_NAMES,NEIGHBORHOODS,COMMON_NEIGHBORHOODS,neighborhoodZone,nextCollection,rangeText,statusText,todayISO,AkureyriSorphirdaCard}=context;
 test('all 14 calendars are chronological, valid and non-overlapping',()=>{
  assert.equal(Object.keys(SCHEDULE.sorp).length,6);assert.equal(Object.keys(SCHEDULE.endurvinnsla).length,8);
@@ -87,4 +87,35 @@ test('month data marks only published working days and supports all zones',()=>{
  const card=Object.create(AkureyriSorphirdaCard.prototype);card._render=()=>{};
  card.setConfig({style:'calendar',use_integration:true,calendar_scope:'all',calendar_colors:'zone'});
  assert.throws(()=>card.setConfig({calendar_scope:'invalid'}));
+});
+
+
+test('January estimates stay in January and published coverage takes priority',()=>{
+ const source=context.standaloneSource('akureyri');
+ const config={svaedi_sorp:'gult',svaedi_endurvinnsla:'gult',calendar_scope:'home',calendar_colors:'waste'};
+ for(const group of Object.keys(SCHEDULE))for(const windows of Object.values(SCHEDULE[group])){
+  const estimates=context.provisionalWindows(windows,source.valid_until);
+  assert.ok(estimates.length>0);
+  for(const [start,end] of estimates)assert.ok(start>='2027-01-01'&&end<='2027-01-31'&&start<=end);
+ }
+ const estimate=context.displayCollection(source,'sorp','gult','2027-01-01');
+ assert.equal(estimate.provisional,true);
+ assert.match(statusText(estimate),/Óstaðfest/);
+ assert.ok(context.monthEvents(source,config,estimate.start).every(event=>event.provisional));
+ assert.equal(context.displayCollection(source,'sorp','gult','2027-02-01'),null);
+ assert.equal(context.provisionalWindows(SCHEDULE.sorp.gult,'2027-01-31').length,0);
+ assert.equal(context.monthEvents(source,config,'2026-12-17')[0].provisional,false);
+});
+
+test('municipality settings accept only neighborhoods in the chosen municipality',()=>{
+ const card=Object.create(AkureyriSorphirdaCard.prototype);
+ card._render=()=>{};
+ for(const neighborhood of ['lonsbakki','hagabyggd','hjalteyri','dreifbyli'])
+  card.setConfig({municipality:'horgarsveit',neighborhood});
+ for(const neighborhood of ['hrafnagilshverfi','olduhverfi','dreifbyli'])
+  card.setConfig({municipality:'eyjafjardarsveit',neighborhood});
+ assert.throws(()=>card.setConfig({municipality:'horgarsveit',neighborhood:'olduhverfi'}));
+ card.setConfig({svaedi_sorp:'rautt'});
+ assert.equal(card._config.municipality,'akureyri');
+ assert.equal(card._config.svaedi_sorp,'rautt');
 });
