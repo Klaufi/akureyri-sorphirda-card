@@ -1,3 +1,7 @@
+# v3.1.1
+
+- Einfaldari uppsetningarleiðbeiningar og ný skjáskot af Classic, Bubble, Mushroom og mánaðarsýn.
+
 # v3.1.0
 
 - Mushroom-innblásið útlit með þéttum spjöldum og litamerktum tunnuteikningum. Veldu **Mushroom** í stillingaritlinum eða notaðu `style: mushroom` í YAML.
