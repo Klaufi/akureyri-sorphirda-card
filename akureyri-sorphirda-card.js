@@ -1231,7 +1231,7 @@ function binSVG(b) {
 }
 const CSS = `
 :host { display:block; color:var(--primary-text-color,#222); }
-ha-card { display:block; overflow:hidden; background:var(--ha-card-background,var(--card-background-color,#fff)); border-radius:var(--ha-card-border-radius,12px); }
+ha-card { display:block; overflow:hidden; background:var(--ha-card-background,var(--card-background-color,#fff)); border-radius:var(--ha-card-border-radius,12px); border:1px solid var(--ha-card-border-color,var(--divider-color,#d9dee5)); }
 * {box-sizing:border-box;}
 .wrap {padding:16px; container-type:inline-size;}
 .header {display:flex; align-items:center; gap:10px; margin-bottom:12px;}
@@ -1261,8 +1261,8 @@ h2 {font-size:20px; font-weight:600; margin:0; line-height:1.25; overflow-wrap:a
 @container (max-width:220px) {.grid {grid-template-columns:1fr;}}
 .tile-text {display:contents;}
 /* Bubble-inspired style: independent, theme-aware, no external dependencies. */
-ha-card.bubble {background:transparent; border:0; box-shadow:none; overflow:visible;}
-.bubble .wrap {padding:4px 0;}
+ha-card.bubble {background:transparent; box-shadow:none;}
+.bubble .wrap {padding:10px;}
 .bubble .header {padding:0 10px; margin-bottom:10px;}
 .bubble .zones {padding:0 10px; margin-bottom:12px;}
 .bubble .grid {gap:8px;}
@@ -1279,6 +1279,25 @@ ha-card.bubble {background:transparent; border:0; box-shadow:none; overflow:visi
 @container (max-width:1100px) {.bubble .grid {grid-template-columns:repeat(var(--bubble-cols),minmax(0,1fr));}}
 @container (max-width:640px) {.bubble .grid {grid-template-columns:1fr;}}
 @container (max-width:250px) {.bubble .tile {gap:8px; padding-right:10px;} .bubble .bin-circle {width:44px;height:44px;} .bubble .bin-image {width:32px;height:36px;}}
+
+/* Compact, tinted icon tiles that use the active Home Assistant theme. */
+.mushroom .tile {
+  flex-direction:row; justify-content:flex-start; text-align:start; gap:10px;
+  min-height:76px; padding:10px; border:1px solid var(--divider-color,#d9dee5);
+  background:var(--secondary-background-color,#f6f8fa);
+}
+.mushroom .tile.soon {border-color:var(--bin);}
+.mushroom .bin-circle {
+  display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:11px;
+  background:var(--card-background-color,#fff);
+  background:color-mix(in srgb,var(--bin) 22%,var(--ha-card-background,var(--card-background-color,#fff)));
+}
+.mushroom .bin-image {width:26px; height:30px; margin:0;}
+.mushroom .tile-text {display:grid; gap:3px; min-width:0;}
+.mushroom .date {font-size:15px;}
+.mushroom .status {font-size:11px; overflow-wrap:anywhere;}
+@container (max-width:365px) {.mushroom .grid {grid-template-columns:1fr;}}
+
 
 `;
 function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -1331,7 +1350,7 @@ class AkureyriSorphirdaCard extends HTMLElement {
     for (const [key,group] of [['svaedi_sorp','sorp'],['svaedi_endurvinnsla','endurvinnsla']]) {
       if (!Object.prototype.hasOwnProperty.call(SCHEDULE[group],c[key])) throw new Error(`${key}: Veldu ${Object.keys(SCHEDULE[group]).map(z=>`${z}: ${AREA_NAMES[group][z]}`).join('; ')}`);
     }
-    if (!['classic','bubble','calendar'].includes(c.style)) throw new Error('style: veldu classic, bubble eða calendar');
+    if (!['classic','bubble','mushroom','calendar'].includes(c.style)) throw new Error('style: veldu classic, bubble, mushroom eða calendar');
     if (!['home','all'].includes(c.calendar_scope)) throw new Error('calendar_scope: home eða all');
     if (!['waste','zone'].includes(c.calendar_colors)) throw new Error('calendar_colors: waste eða zone');
     if (typeof c.use_integration !== 'boolean') throw new Error('use_integration: true eða false');
@@ -1368,9 +1387,10 @@ class AkureyriSorphirdaCard extends HTMLElement {
     if(c.style==='calendar'){this._renderMonth(c,source,today);return;}
     const events = {sorp:displayCollection(source,'sorp',c.svaedi_sorp,today), endurvinnsla:displayCollection(source,'endurvinnsla',c.svaedi_endurvinnsla,today)};
     const zone = (group,key,label) => `<div class="zone"><span class="dot" style="--zone:${ZONES[key][1]}" aria-hidden="true"></span><div class="zone-text"><span class="zone-title">${label} – ${ZONES[key][0]}</span>${c.show_area_names?`<span class="zone-area">${escapeHTML(source.areas[group]?.[key]||AREA_NAMES[group][key])}</span>`:''}</div></div>`;
+    const compactImages = c.style==='bubble'||c.style==='mushroom';
     const tiles = BINS.map(b=>{
       const e=events[b.group]; const soon=e && !e.provisional && e.days<=1;
-      const image = c.show_images ? (c.style === 'bubble' ? `<div class="bin-circle">${binSVG(b)}</div>` : binSVG(b)) : '';
+      const image = c.show_images ? (compactImages ? `<div class="bin-circle">${binSVG(b)}</div>` : binSVG(b)) : '';
       return `<section class="tile${soon?' soon':''}${e?.provisional?' provisional':''}${c.show_images?'':' no-image'}" style="--bin:${b.color}">${image}<div class="tile-text"><div class="name">${b.name}</div><div class="date">${e?rangeText(e):'Engin skráð tæming'}</div>${(c.show_countdown||!e||e.provisional)?`<div class="status">${statusText(e)}</div>`:''}</div></section>`;
     }).join('');
     const active = Object.values(events).filter(Boolean).sort((a,b)=>a.days-b.days)[0];
@@ -1472,7 +1492,7 @@ class AkureyriSorphirdaCardEditor extends HTMLElement {
       <label class="field">Blandaður úrgangur og matarleifar<select id="sorp"></select></label><div class="zone-info" id="sorp-info" aria-live="polite"></div>
       <label class="field">Pappír og plast<select id="endurvinnsla"></select></label><div class="zone-info" id="endurvinnsla-info" aria-live="polite"></div>
       <p class="hint">Litasvæðin geta verið ólík á milli dagatala. Ártún og Hagahverfi eru aðeins nefnd í öðru dagatalinu. Athugaðu hitt svæðið á <a href="https://www.terra.is/um-terra/mottokustodvar/akureyri" target="_blank" rel="noopener noreferrer">kortum Terra</a>.</p></fieldset>
-      <fieldset><legend>Útlit</legend><div class="pair"><label class="field">Útlit<select id="style"><option value="classic">Classic</option><option value="bubble">Bubble</option><option value="calendar">Dagatal – mánaðarsýn</option></select></label><label class="field">Dálkar<select id="columns"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label></div>
+      <fieldset><legend>Útlit</legend><div class="pair"><label class="field">Útlit<select id="style"><option value="classic">Classic</option><option value="bubble">Bubble</option><option value="mushroom">Mushroom</option><option value="calendar">Dagatal – mánaðarsýn</option></select></label><label class="field">Dálkar<select id="columns"><option value="1">1</option><option value="2">2</option><option value="4">4</option></select></label></div>
       <label class="toggle">Nota dagatöl og svæði úr integration<input type="checkbox" id="use_integration"></label>
       <p class="hint">Þegar integration er notað eru svæðin hér að ofan hunsuð. Breyttu þeim í Settings → Devices &amp; services.</p>
       <label class="field">Dagatal: svæði<select id="calendar_scope"><option value="home">Mitt heimili</option><option value="all">Öll litasvæði</option></select></label>
