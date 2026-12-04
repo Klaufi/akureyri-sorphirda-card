@@ -1,4 +1,4 @@
-/* Akureyri Sorphirða Card v3.1.0 */
+/* Akureyri Sorphirða Card v3.1.1 */
 const SCHEDULE = {
   "sorp": {
     "gult": [
