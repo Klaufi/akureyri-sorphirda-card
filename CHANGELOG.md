@@ -1,3 +1,8 @@
+# v3.1.0
+
+- Mushroom-innblásið útlit með þéttum spjöldum og litamerktum tunnuteikningum. Veldu **Mushroom** í stillingaritlinum eða notaðu `style: mushroom` í YAML.
+- Mjór ytri rammi í Classic, Bubble, Mushroom og mánaðarsýn. Ramminn fylgir litum Home Assistant þemans.
+
 # v3.0.0
 
 - Sveitarfélaga- og hverfaval fyrir Akureyri, Hörgársveit og Eyjafjarðarsveit.
