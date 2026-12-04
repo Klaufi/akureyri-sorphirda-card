@@ -1,5 +1,4 @@
-/* Sorphirða Akureyri og nærsvæðis · v3.1.0 */
-const PROJECT_NAME = 'Sorphirða Akureyri og nærsvæðis';
+/* Akureyri Sorphirða Card v3.1.0 */
 const SCHEDULE = {
   "sorp": {
     "gult": [
@@ -1135,7 +1134,7 @@ const REGIONAL_ESTIMATES = {
     endurvinnsla: [['2027-01-04','2027-01-06']]
   }
 };
-const DEFAULTS = {municipality:'akureyri', neighborhood:'dreifbyli', title:PROJECT_NAME, svaedi_sorp:'gult', svaedi_endurvinnsla:'gult', show_countdown:true, show_images:true, show_area_names:true, columns:2, style:'classic',use_integration:false,calendar_scope:'home',calendar_colors:'waste'};
+const DEFAULTS = {municipality:'akureyri', neighborhood:'dreifbyli', title:'Sorphirða Akureyri', svaedi_sorp:'gult', svaedi_endurvinnsla:'gult', show_countdown:true, show_images:true, show_area_names:true, columns:2, style:'classic',use_integration:false,calendar_scope:'home',calendar_colors:'waste'};
 const MONTHS = ['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
 const DAY = 86400000;
 const dateFormatter = new Intl.DateTimeFormat('en-CA', {timeZone:'Atlantic/Reykjavik',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -1374,7 +1373,7 @@ class AkureyriSorphirdaCard extends HTMLElement {
     if (!this._config) return;
     const c={...this._config}, today=todayISO(); this._day=today;
     const data=this._integrationData();this._lastData=data;
-    if(c.use_integration&&!data){this.shadowRoot.innerHTML=`<style>${CSS}</style><ha-card><div class="wrap">Dagatalsgögn fundust ekki. Settu upp samþættinguna „${PROJECT_NAME}“ eða slökktu á „Nota integration“ í stillingum kortsins.</div></ha-card>`;return;}
+    if(c.use_integration&&!data){this.shadowRoot.innerHTML=`<style>${CSS}</style><ha-card><div class="wrap">Dagatalsgögn fundust ekki. Settu upp Akureyri Sorphirða integration eða slökktu á „Nota integration“ í stillingum kortsins.</div></ha-card>`;return;}
     const source=c.use_integration?data:standaloneSource(c.municipality);
     if(c.use_integration){
       c.municipality=Object.hasOwn(MUNICIPALITIES,data.municipality)?data.municipality:'akureyri';
@@ -1484,7 +1483,7 @@ class AkureyriSorphirdaCardEditor extends HTMLElement {
   _build(){
     if(this.shadowRoot.querySelector('.editor'))return;
     this.shadowRoot.innerHTML=`<style>${EDITOR_CSS}</style><div class="editor">
-      <label class="field">Fyrirsögn<input type="text" id="title" placeholder="${PROJECT_NAME}"></label>
+      <label class="field">Fyrirsögn<input type="text" id="title" placeholder="Sorphirða Akureyri"></label>
       <label class="field">Sveitarfélag<select id="municipality"></select></label>
       <label class="field" id="neighborhood-field">Hverfi eða svæði<select id="neighborhood"></select></label>
       <fieldset id="akureyri-areas"><legend>Hverfi og sorphirðusvæði</legend>
@@ -1566,4 +1565,4 @@ if(!customElements.get(EDITOR_TAG))customElements.define(EDITOR_TAG,AkureyriSorp
 
 if (!customElements.get(TAG)) customElements.define(TAG,AkureyriSorphirdaCard);
 window.customCards = window.customCards || [];
-if (!window.customCards.some(c=>c.type===TAG)) window.customCards.push({type:TAG,name:PROJECT_NAME,description:'Sorphirða á Akureyri, í Hörgársveit og Eyjafjarðarsveit.',preview:true});
+if (!window.customCards.some(c=>c.type===TAG)) window.customCards.push({type:TAG,name:'Akureyri Sorphirða Card',description:'Sorphirða á Akureyri – fjórir flokkar, öll litasvæði og niðurtalning.',preview:true});
