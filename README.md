@@ -2,6 +2,8 @@
 
 Sjáðu hvenær sorp, matarleifar, pappír og plast eru sótt í þínu hverfi. Veldu klassískt útlit, Bubble eða mánaðardagatal.
 
+**Tengt verkefni:** [Akureyri Sorphirða fyrir Home Assistant](https://github.com/Klaufi/akureyri-sorphirda-integration) bætir við dagatölum og valfrjálsum tilkynningum.
+
 ## Settu kortið upp með HACS
 
 1. Opnaðu **HACS → ⋮ → Custom repositories**.
@@ -12,7 +14,7 @@ Sjáðu hvenær sorp, matarleifar, pappír og plast eru sótt í þínu hverfi. 
 ## Veldu svæði og útlit
 
 - **Sjálfstætt kort.** Slökktu á **Nota integration** og veldu hverfi eða litasvæði. Liturinn getur verið ólíkur fyrir sorp og matarleifar annars vegar og pappír og plast hins vegar.
-- **Með samþættingu.** Kveiktu á **Nota integration** til að nota svæðin sem þú valdir í Home Assistant. [Uppsetning samþættingarinnar](https://github.com/Klaufi/akureyri-sorphirda-integration)
+- **Með samþættingu.** Kveiktu á **Nota integration** til að nota svæðin sem þú valdir í Home Assistant.
 - **Classic og Bubble.** Stilltu fyrirsögn, dálka, tunnuteikningar, niðurtalningu og hverfaheiti í stillingum kortsins.
 - **Mánaðarsýn.** Sýndu heimilið eða öll litasvæði bæjarins. Veldu liti eftir úrgangsflokki eða litasvæði og smelltu á dag til að sjá nánari upplýsingar.
 
