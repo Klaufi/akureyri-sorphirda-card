@@ -1,4 +1,4 @@
-/* Akureyri Sorphirða Card v2.0.0 — optional integration and month calendar. */
+/* Akureyri Sorphirða Card v3.0.0 */
 const SCHEDULE = {
   "sorp": {
     "gult": [

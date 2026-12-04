@@ -1,3 +1,9 @@
+# v3.0.0
+
+- Sveitarfélaga- og hverfaval fyrir Akureyri, Hörgársveit og Eyjafjarðarsveit.
+- Classic, Bubble og mánaðarsýn sýna óstaðfest viðmið fyrir janúar 2027. Upphafsvikan í Hörgársveit og Eyjafjarðarsveit er áætluð. Viðmiðin birtast eingöngu í kortinu.
+- Fyrsti birti dagur tímabils er í fullum lit og síðari merktir dagar í hálfum lit. Holir hringir tákna óstaðfest viðmið.
+
 # v2.0.0
 - Calendar mánaðarsýn, heimili eða öll svæði; flokkalitir eða svæðalitir.
 - Tengist valfrjálsu backend integration-i og notar þar stillt svæði og gögn.
